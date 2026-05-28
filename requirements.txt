@@ -1,0 +1,4 @@
+flask>=3.0,<4
+flask-sqlalchemy
+flask-login
+python-dotenv
