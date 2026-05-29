@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Your Upcoming Shifts</h2>
+
+<!-- Add Shift Form (Modal) -->
+<button type="button" class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addShiftModal">
+    + Add Shift
+</button>
+
+<div class="modal fade" id="addShiftModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Schedule a New Shift</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_shift') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Shift Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cause" class="form-label">Cause *</label>
+                        <select class="form-select" id="cause" name="cause" required>
+                            <option value="">Select a cause</option>
+                            <option value="Hunger Relief">Hunger Relief</option>
+                            <option value="Environment">Environment</option>
+                            <option value="Education">Education</option>
+                            <option value="Health">Health</option>
+                            <option value="Animal Welfare">Animal Welfare</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label for="date" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="date" name="date" required>
+                        </div>
+                        <div class="col">
+                            <label for="start_time" class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" id="start_time" name="start_time" required>
+                        </div>
+                        <div class="col">
+                            <label for="end_time" class="form-label">End Time *</label>
+                            <input type="time" class="form-control" id="end_time" name="end_time" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Location *</label>
+                        <input type="text" class="form-control" id="location" name="location" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Shift</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filter/Sort (simple) -->
+<div class="row mb-3">
+    <div class="col-md-4">
+        <select class="form-select" id="causeFilter" onchange="filterShifts()">
+            <option value="all">All Causes</option>
+            {% for cause in causes %}
+                <option value="{{ cause }}">{{ cause }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" id="sortOrder" onchange="sortShifts()">
+            <option value="date_desc">Newest First</option>
+            <option value="date_asc">Oldest First</option>
+            <option value="hours_desc">Most Hours</option>
+        </select>
+    </div>
+</div>
+
+<!-- Shift Cards -->
+<div class="row" id="shiftCards">
+    {% for shift in shifts %}
+    <div class="col-md-6 col-lg-4 mb-3 shift-card" data-cause="{{ shift.cause }}" data-date="{{ shift.date }}" data-hours="{{ shift.hours }}">
+        <div class="card h-100 shadow-sm {% if shift.completed %}border-success{% else %}border-warning{% endif %}">
+            <div class="card-body">
+                <h5 class="card-title">{{ shift.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ shift.cause }}</h6>
+                <p class="card-text small">
+                    <span class="badge bg-info me-1">{{ shift.date.strftime('%b %d, %Y') }}</span>
+                    <span class="badge bg-secondary me-1">{{ shift.start_time }} - {{ shift.end_time }}</span>
+                    <span class="badge bg-primary me-1">{{ shift.hours }} hrs</span>
+                    <span class="badge bg-dark">{{ shift.location }}</span>
+                </p>
+                {% if shift.description %}
+                    <p class="card-text small text-muted">{{ shift.description }}</p>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <div>
+                        {% if shift.completed %}
+                            <span class="badge bg-success">✅ Completed</span>
+                        {% else %}
+                            <a href="{{ url_for('complete_shift', shift_id=shift.id) }}" class="btn btn-sm btn-outline-success">Mark Complete</a>
+                        {% endif %}
+                    </div>
+                    <form method="POST" action="{{ url_for('delete_shift', shift_id=shift.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this shift?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No shifts scheduled yet. Add one above!</div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+function filterShifts() {
+    const filter = document.getElementById('causeFilter').value;
+    const cards = document.querySelectorAll('.shift-card');
+    cards.forEach(card => {
+        const cause = card.getAttribute('data-cause');
+        if (filter === 'all' || cause === filter) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function sortShifts() {
+    const order = document.getElementById('sortOrder').value;
+    const container = document.getElementById('shiftCards');
+    const cards = Array.from(container.children);
+    cards.sort((a, b) => {
+        if (order === 'date_desc') {
+            return new Date(b.getAttribute('data-date')) - new Date(a.getAttribute('data-date'));
+        } else if (order === 'date_asc') {
+            return new Date(a.getAttribute('data-date')) - new Date(b.getAttribute('data-date'));
+        } else if (order === 'hours_desc') {
+            return parseFloat(b.getAttribute('data-hours')) - parseFloat(a.getAttribute('data-hours'));
+        }
+    });
+    cards.forEach(card => container.appendChild(card));
+}
+</script>
+{% endblock %}
