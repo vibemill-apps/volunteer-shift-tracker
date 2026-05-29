@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Impact Dashboard</h2>
+
+<!-- Notifications -->
+{% if notifications %}
+<div class="alert alert-info">
+    <strong>New notifications ({{ notifications|length }}):</strong>
+    <ul class="mb-0">
+        {% for notif in notifications %}
+            <li>{{ notif.message }} <small class="text-muted">({{ notif.created_at.strftime('%b %d %H:%M') }})</small></li>
+        {% endfor %}
+    </ul>
+    <form method="POST" action="{{ url_for('mark_notifications_seen') }}" class="mt-2">
+        <button type="submit" class="btn btn-sm btn-primary">Mark as seen</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Hours</h5>
+                <p class="display-6 text-success">{{ total_hours }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Shifts Completed</h5>
+                <p class="display-6 text-primary">{{ total_completed }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Causes Supported</h5>
+                <p class="display-6 text-warning">{{ causes_supported }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">People Helped (est.)</h5>
+                <p class="display-6 text-info">{{ people_helped }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Your Completion Rate: {{ completion_rate }}%</h4>
+<div class="progress mb-4" style="height: 30px;">
+    <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion_rate }}%;" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100">{{ completion_rate }}%</div>
+</div>
+
+<h4>Friends' Completion Rates</h4>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Friend</th>
+                <th>Total Shifts</th>
+                <th>Completed</th>
+                <th>Rate</th>
+                <th>Hours</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for friend in friend_stats %}
+            <tr>
+                <td>{{ friend.username }}</td>
+                <td>{{ friend.total_shifts }}</td>
+                <td>{{ friend.completed }}</td>
+                <td>{{ friend.completion_rate }}%</td>
+                <td>{{ friend.hours }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No friends found. Invite others to join!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
