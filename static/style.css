@@ -1,0 +1,48 @@
+/* Playful bright accents */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.65em;
+}
+
+.progress {
+    border-radius: 15px;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.modal-content {
+    border-radius: 12px;
+}
+
+h2, h4 {
+    color: #2c3e50;
+}
+
+.display-6 {
+    font-weight: 600;
+}
